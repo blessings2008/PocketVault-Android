@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+// The PocketVault server the app opens: -PappUrl=https://...
+def appUrl = project.findProperty('appUrl') ?: 'https://savings-dashboard-with-apis-2-0.onrender.com'
+
+android {
+    namespace 'mw.tambala.pocketvault'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'mw.tambala.pocketvault'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
