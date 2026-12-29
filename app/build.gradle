@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 // The PocketVault server the app opens: -PappUrl=https://...
-def appUrl = project.findProperty('appUrl') ?: 'https://savings-dashboard-with-apis-2-0.onrender.com'
+def appUrl = project.findProperty('appUrl') ?: 'https://pocketvault-app.onrender.com'
 
 android {
     namespace 'mw.tambala.pocketvault'
