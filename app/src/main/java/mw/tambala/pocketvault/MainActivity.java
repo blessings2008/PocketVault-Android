@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -39,6 +40,17 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (!request.isForMainFrame()) return;
+                String page = "<meta name='viewport' content='width=device-width'><body style='background:#08503b;color:#fff;"
+                        + "font-family:sans-serif;text-align:center;padding:30vh 24px 0'><h2>Can't reach PocketVault</h2>"
+                        + "<p>Check your connection. Your money is not affected.</p><a href='" + BuildConfig.APP_URL
+                        + "' style='display:inline-block;background:#f4c95d;color:#2b2105;padding:14px 28px;border-radius:16px;"
+                        + "font-weight:bold;text-decoration:none'>Try again</a>";
+                view.loadDataWithBaseURL(null, page, "text/html", "utf-8", null);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
@@ -93,7 +105,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // The page closes what is open or goes Home; only then does Back leave.
+        web.evaluateJavascript("window.pvBack ? window.pvBack() : false", handled -> {
+            if ("true".equals(handled)) return;
+            if (web.canGoBack()) web.goBack();
+            else finish();
+        });
     }
 }
